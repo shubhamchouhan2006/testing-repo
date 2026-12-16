@@ -229,3 +229,30 @@ DHINEX-A11Y-013 Mobile menu state stays synchronized with visibility
     Wait For Elements State    css=#site-menu    hidden
     Get Attribute    ${MENU_BUTTON}    aria-expanded    ==    false
     Get Attribute    ${MENU_BUTTON}    aria-label    ==    Open menu
+
+
+DHINEX-A11Y-014 All visible buttons have accessible names
+    [Documentation]    Verify that visible buttons have meaningful accessible names.
+    ...    Preconditions: Axe can be injected into the page.
+    ...    Steps: 1. Open the home page.
+    ...    2. Scroll through the page.
+    ...    3. Run the automated axe accessibility scan.
+    ...    4. Check for button-name and input-button-name violations.
+    ...    Expected: No button has a missing accessible name.
+    [Tags]    DHINEX-A11Y-014    F-01    feature-buttons    priority-high    sync-test
+    Open Home Page
+    Scroll Page Through
+
+    # Run accessibility scan
+    ${violations}=    Run Axe And Return Violations
+
+    # Filter accessible button name violations
+    ${unnamed_buttons}=    Evaluate
+    ...    [v for v in $violations if v.get('id') in ('button-name', 'input-button-name', 'aria-command-name')]
+
+    # Generate violation details
+    ${details}=    Describe Axe Violations    ${unnamed_buttons}
+
+    # Verify all scanned buttons have accessible names
+    Should Be Empty    ${unnamed_buttons}
+    ...    Buttons or ARIA command elements without accessible names:\n${details}
