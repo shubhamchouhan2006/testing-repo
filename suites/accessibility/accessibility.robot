@@ -39,6 +39,7 @@ DHINEX-A11Y-001 The page declares its language
     Open Home Page
     Get Attribute    css=html    lang    ==    en
 
+
 DHINEX-A11Y-002 The home page has exactly one H1
     [Documentation]    Single main heading.
     ...    Preconditions: None.
@@ -48,6 +49,7 @@ DHINEX-A11Y-002 The home page has exactly one H1
     Open Home Page
     Scroll Page Through
     Get Element Count    css=h1    ==    1
+
 
 DHINEX-A11Y-003 Heading levels never skip a level
     [Documentation]    Heading hierarchy.
@@ -62,6 +64,7 @@ DHINEX-A11Y-003 Heading levels never skip a level
     ${skips}=    Evaluate    [(a, b) for a, b in zip($levels, $levels[1:]) if b - a > 1]
     Should Be Empty    ${skips}    Heading levels skip (from, to): ${skips}. All levels: ${levels}
 
+
 DHINEX-A11Y-004 Every image has an alt attribute
     [Documentation]    Image alternatives (an empty alt marks a decorative image and is allowed).
     ...    Preconditions: None.
@@ -73,6 +76,7 @@ DHINEX-A11Y-004 Every image has an alt attribute
     ${missing}=    Evaluate JavaScript    ${None}
     ...    () => Array.from(document.images).filter((img) => !img.hasAttribute('alt')).map((img) => img.currentSrc || img.src)
     Should Be Empty    ${missing}    Images without alt: ${missing}
+
 
 DHINEX-A11Y-005 Contact form controls have accessible names
     [Documentation]    Form labels.
@@ -88,6 +92,7 @@ DHINEX-A11Y-005 Contact form controls have accessible names
     END
     Get Attribute    ${CONTACT_FORM}    aria-label    ==    ${FORM_LABEL}
 
+
 DHINEX-A11Y-006 "Skip to content" is the first stop and becomes visible on focus
     [Documentation]    Skip link for keyboard users.
     ...    Preconditions: None.
@@ -100,6 +105,7 @@ DHINEX-A11Y-006 "Skip to content" is the first stop and becomes visible on focus
     ${box}=    Get BoundingBox    ${SKIP_LINK}
     Should Be True    ${box}[width] > 1 and ${box}[height] > 1 and ${box}[y] >= 0
     ...    The focused skip link is not visible: ${box}
+
 
 DHINEX-A11Y-007 Keyboard focus is visible on the first menu item
     [Documentation]    Focus indicator.
@@ -120,6 +126,7 @@ DHINEX-A11Y-007 Keyboard focus is visible on the first menu item
     ${visible}=    Evaluate    ($indicator['outline'].split()[0] != 'none' and $indicator['outline'].split()[1] != '0px') or $indicator['shadow'] != 'none'
     Should Be True    ${visible}    No focus indicator on the first menu item: ${indicator}
 
+
 DHINEX-A11Y-008 The phone menu button announces its state
     [Documentation]    Disclosure semantics.
     ...    Preconditions: Phone viewport.
@@ -132,6 +139,7 @@ DHINEX-A11Y-008 The phone menu button announces its state
     Get Attribute    ${MENU_BUTTON}    aria-expanded    ==    false
     Open Mobile Menu
     Get Attribute    ${MENU_BUTTON}    aria-label    ==    Close menu
+
 
 DHINEX-A11Y-009 axe finds no critical violations on the home page
     [Documentation]    Automated scan, critical impact.
@@ -146,6 +154,7 @@ DHINEX-A11Y-009 axe finds no critical violations on the home page
     ${text}=    Describe Axe Violations    ${found}
     Should Be Empty    ${found}    Critical axe violations:\n${text}
 
+
 DHINEX-A11Y-010 axe finds no serious violations on the home page
     [Documentation]    Automated scan, serious impact (includes colour contrast).
     ...    Preconditions: Axe can be injected.
@@ -159,6 +168,7 @@ DHINEX-A11Y-010 axe finds no serious violations on the home page
     ${text}=    Describe Axe Violations    ${found}
     Should Be Empty    ${found}    Serious axe violations:\n${text}
 
+
 DHINEX-A11Y-011 Every visible link has a name
     [Documentation]    Links are not empty to a screen reader.
     ...    Preconditions: None.
@@ -170,6 +180,7 @@ DHINEX-A11Y-011 Every visible link has a name
     ${unnamed}=    Evaluate JavaScript    ${None}
     ...    () => Array.from(document.querySelectorAll('a[href]')).filter((a) => a.getClientRects().length > 0 && getComputedStyle(a).visibility !== 'hidden' && !a.closest('[aria-hidden="true"]')).filter((a) => { const img = a.querySelector('img[alt]'); return ((a.innerText || '').trim() === '' && !a.getAttribute('aria-label') && !(img && img.getAttribute('alt').trim() !== '')); }).map((a) => a.outerHTML.slice(0, 100))
     Should Be Empty    ${unnamed}    Links without a name: ${unnamed}
+
 
 DHINEX-A11Y-012 The page has header, main and footer landmarks and labelled navigations
     [Documentation]    Landmarks.
@@ -185,3 +196,36 @@ DHINEX-A11Y-012 The page has header, main and footer landmarks and labelled navi
     ${unlabelled}=    Evaluate JavaScript    ${None}
     ...    () => Array.from(document.querySelectorAll('nav')).filter((n) => !n.getAttribute('aria-label') && !n.getAttribute('aria-labelledby')).length
     Should Be Equal As Integers    ${unlabelled}    0    ${unlabelled} <nav> element(s) have no accessible name.
+
+
+DHINEX-A11Y-013 Mobile menu state stays synchronized with visibility
+    [Documentation]    Verify synchronization between menu visibility
+    ...    and accessibility attributes when opening and closing the menu.
+    ...    Preconditions: Phone viewport.
+    ...    Steps: 1. Open the home page.
+    ...    2. Verify the initial closed state.
+    ...    3. Open the mobile menu and verify its state.
+    ...    4. Close the mobile menu and verify its state again.
+    ...    Expected: Menu visibility, aria-expanded and aria-label
+    ...    remain synchronized throughout the interaction.
+    [Tags]    DHINEX-A11Y-013    F-04    feature-mobile-menu    priority-high    sync-test
+    Open Fresh Page With Viewport    ${PHONE_VIEWPORT}[width]    ${PHONE_VIEWPORT}[height]
+    Open Home Page
+
+    # Verify initial closed state
+    Get Attribute    ${MENU_BUTTON}    aria-controls    ==    site-menu
+    Get Attribute    ${MENU_BUTTON}    aria-expanded    ==    false
+    Get Attribute    ${MENU_BUTTON}    aria-label    ==    Open menu
+    Wait For Elements State    css=#site-menu    hidden
+
+    # Verify open state
+    Open Mobile Menu
+    Wait For Elements State    css=#site-menu    visible
+    Get Attribute    ${MENU_BUTTON}    aria-expanded    ==    true
+    Get Attribute    ${MENU_BUTTON}    aria-label    ==    Close menu
+
+    # Verify closed state after interaction
+    Click    ${MENU_BUTTON}
+    Wait For Elements State    css=#site-menu    hidden
+    Get Attribute    ${MENU_BUTTON}    aria-expanded    ==    false
+    Get Attribute    ${MENU_BUTTON}    aria-label    ==    Open menu
