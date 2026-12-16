@@ -256,3 +256,182 @@ DHINEX-A11Y-014 All visible buttons have accessible names
     # Verify all scanned buttons have accessible names
     Should Be Empty    ${unnamed_buttons}
     ...    Buttons or ARIA command elements without accessible names:\n${details}
+
+
+# ============================================================
+# NEW ACCESSIBILITY TEST CASES: 015 - 024
+# ============================================================
+
+
+DHINEX-A11Y-015 The home page has a non-empty title
+    [Documentation]    Verify that the page provides a non-empty document title.
+    ...    Preconditions: None.
+    ...    Steps: 1. Open the home page.
+    ...    2. Read the document title.
+    ...    3. Verify that the title is not empty.
+    ...    Expected: The page has a non-empty title.
+    [Tags]    DHINEX-A11Y-015    F-01    feature-structure    priority-high    sync-test
+    Open Home Page
+    ${title}=    Evaluate JavaScript    ${None}
+    ...    () => document.title.trim()
+    Should Not Be Empty    ${title}
+    ...    The home page does not have a valid document title.
+
+
+DHINEX-A11Y-016 The skip link points to an existing target
+    [Documentation]    Verify that the skip-to-content link points to an existing page element.
+    ...    Preconditions: None.
+    ...    Steps: 1. Open the home page.
+    ...    2. Read the skip link href attribute.
+    ...    3. Verify that its target exists in the document.
+    ...    Expected: The skip link references a valid target element.
+    [Tags]    DHINEX-A11Y-016    F-02    feature-keyboard    priority-high    sync-test
+    Open Home Page
+    ${href}=    Get Attribute    ${SKIP_LINK}    href
+    Should Not Be Empty    ${href}
+    ${valid}=    Evaluate JavaScript    ${None}
+    ...    (href) => { if (!href || !href.startsWith('#') || href.length === 1) return false; return !!document.getElementById(decodeURIComponent(href.slice(1))); }
+    ...    arg=${href}
+    Should Be True    ${valid}
+    ...    Skip link does not point to an existing target: ${href}
+
+
+DHINEX-A11Y-017 The page does not use positive tabindex values
+    [Documentation]    Verify that positive tabindex values do not override natural keyboard navigation order.
+    ...    Preconditions: None.
+    ...    Steps: 1. Open the home page.
+    ...    2. Scroll through the page.
+    ...    3. Inspect all elements with a tabindex attribute.
+    ...    Expected: No element has a tabindex greater than zero.
+    [Tags]    DHINEX-A11Y-017    F-02    feature-keyboard    priority-high    sync-test
+    Open Home Page
+    Scroll Page Through
+    ${invalid}=    Evaluate JavaScript    ${None}
+    ...    () => Array.from(document.querySelectorAll('[tabindex]')).filter(el => el.tabIndex > 0).map(el => ({tag: el.tagName, id: el.id, tabindex: el.tabIndex}))
+    Should Be Empty    ${invalid}
+    ...    Elements with positive tabindex values: ${invalid}
+
+
+DHINEX-A11Y-018 All HTML element IDs are unique
+    [Documentation]    Verify that HTML elements do not share duplicate IDs.
+    ...    Preconditions: None.
+    ...    Steps: 1. Open the home page.
+    ...    2. Scroll through the page.
+    ...    3. Collect all non-empty element IDs.
+    ...    4. Identify duplicate IDs.
+    ...    Expected: Every non-empty element ID is unique.
+    [Tags]    DHINEX-A11Y-018    F-01    feature-structure    priority-medium    sync-test
+    Open Home Page
+    Scroll Page Through
+    ${duplicates}=    Evaluate JavaScript    ${None}
+    ...    () => { const seen = new Set(); const duplicates = new Set(); document.querySelectorAll('[id]').forEach(el => { if (!el.id) return; if (seen.has(el.id)) duplicates.add(el.id); seen.add(el.id); }); return Array.from(duplicates); }
+    Should Be Empty    ${duplicates}
+    ...    Duplicate HTML element IDs found: ${duplicates}
+
+
+DHINEX-A11Y-019 All aria-labelledby references are valid
+    [Documentation]    Verify that aria-labelledby attributes reference existing elements.
+    ...    Preconditions: None.
+    ...    Steps: 1. Open the home page.
+    ...    2. Scroll through the page.
+    ...    3. Inspect all aria-labelledby attributes.
+    ...    4. Verify that every referenced ID exists.
+    ...    Expected: No empty or broken aria-labelledby references.
+    [Tags]    DHINEX-A11Y-019    F-01    feature-aria    priority-high    sync-test
+    Open Home Page
+    Scroll Page Through
+    ${invalid}=    Evaluate JavaScript    ${None}
+    ...    () => Array.from(document.querySelectorAll('[aria-labelledby]')).flatMap(el => { const value = el.getAttribute('aria-labelledby').trim(); if (!value) return [{element: el.outerHTML.slice(0, 150), missing: 'Empty reference'}]; return value.split(/\\s+/).filter(id => !document.getElementById(id)).map(id => ({element: el.outerHTML.slice(0, 150), missing: id})); })
+    Should Be Empty    ${invalid}
+    ...    Invalid aria-labelledby references: ${invalid}
+
+
+DHINEX-A11Y-020 All aria-describedby references are valid
+    [Documentation]    Verify that aria-describedby attributes reference existing elements.
+    ...    Preconditions: None.
+    ...    Steps: 1. Open the home page.
+    ...    2. Scroll through the page.
+    ...    3. Inspect all aria-describedby attributes.
+    ...    4. Verify that referenced description elements exist.
+    ...    Expected: No empty or broken aria-describedby references.
+    [Tags]    DHINEX-A11Y-020    F-01    feature-aria    priority-high    sync-test
+    Open Home Page
+    Scroll Page Through
+    ${invalid}=    Evaluate JavaScript    ${None}
+    ...    () => Array.from(document.querySelectorAll('[aria-describedby]')).flatMap(el => { const value = el.getAttribute('aria-describedby').trim(); if (!value) return [{element: el.outerHTML.slice(0, 150), missing: 'Empty reference'}]; return value.split(/\\s+/).filter(id => !document.getElementById(id)).map(id => ({element: el.outerHTML.slice(0, 150), missing: id})); })
+    Should Be Empty    ${invalid}
+    ...    Invalid aria-describedby references: ${invalid}
+
+
+DHINEX-A11Y-021 ARIA attributes contain valid values
+    [Documentation]    Verify that ARIA attributes contain supported names and values.
+    ...    Preconditions: Axe can be injected into the page.
+    ...    Steps: 1. Open the home page.
+    ...    2. Scroll through the page.
+    ...    3. Execute the axe accessibility scan.
+    ...    4. Filter ARIA attribute violations.
+    ...    Expected: No invalid ARIA attribute or value violations.
+    [Tags]    DHINEX-A11Y-021    F-01    feature-aria    priority-high    sync-test
+    Open Home Page
+    Scroll Page Through
+    ${violations}=    Run Axe And Return Violations
+    ${invalid}=    Evaluate
+    ...    [v for v in $violations if v.get('id') in ('aria-valid-attr', 'aria-valid-attr-value')]
+    ${details}=    Describe Axe Violations    ${invalid}
+    Should Be Empty    ${invalid}
+    ...    Invalid ARIA attributes or values:\n${details}
+
+
+DHINEX-A11Y-022 Text has sufficient colour contrast
+    [Documentation]    Verify that text meets automated WCAG AA colour contrast checks.
+    ...    Preconditions: Axe can be injected into the page.
+    ...    Steps: 1. Open the home page.
+    ...    2. Scroll through the page.
+    ...    3. Run the axe accessibility scan.
+    ...    4. Identify colour contrast violations.
+    ...    Expected: No automatically detected colour contrast violations.
+    [Tags]    DHINEX-A11Y-022    F-01    feature-contrast    priority-high    sync-test
+    Open Home Page
+    Scroll Page Through
+    ${violations}=    Run Axe And Return Violations
+    ${contrast}=    Evaluate
+    ...    [v for v in $violations if v.get('id') == 'color-contrast']
+    ${details}=    Describe Axe Violations    ${contrast}
+    Should Be Empty    ${contrast}
+    ...    Insufficient colour contrast detected:\n${details}
+
+
+DHINEX-A11Y-023 The page does not prevent browser zoom
+    [Documentation]    Verify that the page viewport does not disable user zoom.
+    ...    Preconditions: Phone viewport.
+    ...    Steps: 1. Open the home page using a phone viewport.
+    ...    2. Inspect the viewport meta configuration.
+    ...    3. Verify that user scaling is not disabled.
+    ...    4. Verify that maximum-scale is not below 2.
+    ...    Expected: Users can zoom the page by at least 200 percent.
+    [Tags]    DHINEX-A11Y-023    F-01    feature-mobile-accessibility    priority-high    sync-test
+    Open Fresh Page With Viewport    ${PHONE_VIEWPORT}[width]    ${PHONE_VIEWPORT}[height]
+    Open Home Page
+    ${invalid}=    Evaluate JavaScript    ${None}
+    ...    () => Array.from(document.querySelectorAll('meta[name="viewport"]')).map(el => el.content).filter(content => { const settings = Object.fromEntries(content.toLowerCase().split(',').map(part => part.trim().split('=').map(v => v.trim()))); return settings['user-scalable'] === 'no' || settings['user-scalable'] === '0' || (settings['maximum-scale'] !== undefined && Number(settings['maximum-scale']) < 2); })
+    Should Be Empty    ${invalid}
+    ...    Viewport configuration restricts browser zoom: ${invalid}
+
+
+DHINEX-A11Y-024 The home page has no empty headings
+    [Documentation]    Verify that headings contain accessible content.
+    ...    Preconditions: Axe can be injected into the page.
+    ...    Steps: 1. Open the home page.
+    ...    2. Scroll through the page.
+    ...    3. Run the axe accessibility scan.
+    ...    4. Filter empty-heading violations.
+    ...    Expected: No scanned heading is empty.
+    [Tags]    DHINEX-A11Y-024    F-06    feature-headings    priority-medium    sync-test
+    Open Home Page
+    Scroll Page Through
+    ${violations}=    Run Axe And Return Violations
+    ${empty_headings}=    Evaluate
+    ...    [v for v in $violations if v.get('id') == 'empty-heading']
+    ${details}=    Describe Axe Violations    ${empty_headings}
+    Should Be Empty    ${empty_headings}
+    ...    Empty headings detected:\n${details}
