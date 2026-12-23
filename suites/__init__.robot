@@ -1,13 +1,9 @@
 *** Settings ***
-Documentation       DHINEX website tests, run by TestForge from this folder (`robot suites`).
+Documentation     TestForge UI regression suite (read-only). Signs in once for the whole run and shares that session.
 ...
-...                 e2e/    The original end-to-end suite, 30 tests tagged TC-0001 to TC-0030.
-...                 others  The DHINEX regression suite, 155 tests with DHINEX-* IDs (docs/REGRESSION_SUITE.md).
-...
-...                 BASE_URL is mandatory for the whole run. The suite setup below stops the run before any browser
-...                 starts when it is empty or missing, so no test can fall back to a default address.
-...                 TestForge sets BASE_URL from the environment's base URL; locally pass
-...                 --variable BASE_URL:<address>. The settings and their defaults are in variables/config.robot.
-Resource            ../resources/regression/common.resource
-Suite Setup         Require Base Url
-Test Tags           regression
+...               Run the whole folder (robot suites) or a sub-folder. Running a single .robot file on its own skips
+...               this set-up, so the signed-in tests will report that no workspace was found.
+Resource          ../resources/keywords/common.resource
+Suite Setup       Start Browser And Sign In
+Suite Teardown    Close Browser Session
+Test Tags         readonly    ui

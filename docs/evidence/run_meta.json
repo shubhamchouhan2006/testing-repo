@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-18",
+  "url": "https://testforge.dhinex.cloud/",
+  "branch": "feature/robot-suite-rebuild (local, not yet pushed)",
+  "robot": "Robot Framework 7.4.2 (Python 3.14.5, Windows 11)",
+  "browser": "robotframework-browser 20.3.0, headless Chromium 151.0.7922.34",
+  "duration": "All 297 tests in one run: 10 minutes 47 seconds."
+}

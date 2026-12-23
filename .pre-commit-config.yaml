@@ -1,0 +1,11 @@
+# Once per clone: install pre-commit (brew install pre-commit, or pipx install pre-commit),
+# then run `pre-commit install`.
+#
+# gitleaks scans the staged changes itself, using .gitleaks.toml. Pre-commit's `exclude:` key
+# has no effect on it: put confirmed false positives in .gitleaksignore instead.
+# Pinned to a commit; `pre-commit autoupdate --freeze` moves it to the next release.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # frozen: v8.30.1
+    hooks:
+      - id: gitleaks

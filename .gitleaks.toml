@@ -1,0 +1,38 @@
+# Gitleaks rules for this repo: the pre-commit hook and the secret-scan workflow both read this
+# file. It extends the gitleaks defaults with formats the defaults miss.
+#
+# A finding you have checked and confirmed is NOT a secret goes in .gitleaksignore (one
+# fingerprint per line, printed by gitleaks). A real secret is never "fixed" by ignoring it:
+# rotate it first, then remove it. See SECURITY.md.
+
+title = "dhinex"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "clickup-api-token"
+description = "ClickUp personal API token"
+regex = '''\bpk_[0-9]{5,12}_[A-Z0-9]{32}\b'''
+keywords = ["pk_"]
+
+[[rules]]
+id = "credential-in-markdown-table"
+description = "Credential value in a Markdown table row (| password | value |)"
+regex = '''(?i)\|[^|\n]*(?:password|passwd|secret|token|api[ _-]?key|connection[ _-]?string)[^|\n]*\|\s*`?([^\s|`]{12,})`?\s*\|'''
+secretGroup = 1
+entropy = 3.5
+keywords = ["password", "passwd", "secret", "token", "api", "connection"]
+
+[[rules.allowlists]]
+description = "Placeholders and plain words are not values"
+regexTarget = "secret"
+regexes = [
+  '''^<.*>$''',                 # <your-token-here>
+  '''^(\$\{|\{\{|\*\*\*|xxxx)''', # ${VAR}, {{ var }}, ***, xxxx
+  '''^[a-z]+(-[a-z]+)*$''',     # minimum-sixteen-characters
+]
+
+[[allowlists]]
+description = "Lock files hold integrity hashes, not secrets"
+paths = ['''(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|Pipfile\.lock|go\.sum|\.terraform\.lock\.hcl)$''']

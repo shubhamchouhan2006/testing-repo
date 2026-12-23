@@ -1,0 +1,32 @@
+# Dependabot version updates. Security updates are switched on in the repo settings by
+# new-repo.sh and need no entry here. Uncomment the ecosystems this repo uses.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # - package-ecosystem: npm
+  #   directory: /            # folder with package.json
+  #   schedule:
+  #     interval: weekly
+  #   open-pull-requests-limit: 5
+
+  # - package-ecosystem: pip
+  #   directory: /            # folder with requirements.txt or pyproject.toml
+  #   schedule:
+  #     interval: weekly
+
+  # - package-ecosystem: terraform
+  #   directory: /infra       # one entry per root module
+  #   schedule:
+  #     interval: weekly
+
+  # - package-ecosystem: docker
+  #   directory: /            # folder with the Dockerfile
+  #   schedule:
+  #     interval: weekly

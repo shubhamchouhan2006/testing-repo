@@ -1,20 +1,71 @@
-# Robot Framework / Browser run output
-results/
+# Secrets and local config: keep a committed .env.example with names only
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kubeconfig
+kubeconfig
+
+# Terraform / Terragrunt state and caches (state lives in the remote backend)
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform/
+.terragrunt-cache/
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# tfvars often hold secrets: commit *.tfvars.example instead
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Dependencies and build output
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+dist/
+build/
+.next/
+
+# Test reports
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+allure-results/
+allure-report/
+junit*.xml
 output.xml
 log.html
 report.html
-browser/
-playwright-log.txt
-pabot_results/
-.pabotsuitenames
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
 
 # Editors and OS
-.idea/
-.vscode/
 .DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Robot Framework run output and browser artefacts (never commit: logs can contain page text)
+reports/
+output.xml
+log.html
+report.html
+playwright-log*.txt
+browser/
+selenium-screenshot-*.png
+*.png.tmp
+
+# Signed-in sessions and local credentials
+state-*.json
+storage-state*.json
+variables/local_*.py

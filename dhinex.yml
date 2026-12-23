@@ -1,0 +1,23 @@
+# Repo identity. new-repo.sh fills this in from the DHINEX registry when the repo is created,
+# and the daily compliance job (dhinex-io/ops-github) reads it. Change it only through an
+# ops-github request, so the registry and the org's custom properties stay in step.
+#
+#   initiative     client | product | platform | ops | academy | company | lab
+#   client/product registry code, or none
+#   owner          GitHub handle of the accountable person
+#   team           team with write access; its -leads child team has maintain
+#   cloud_deploy   true: deploys from Actions use OIDC federation, never stored cloud keys
+#   status         active | maintenance | archived
+name: testforge-tests
+description: "Synthetic Robot Framework fixture repo for TestForge check runs (no real data)"
+initiative: product
+code: testforge
+client: none
+product: testforge
+owner: devendra-suthar
+team: ship-testforge
+slack_channel: ship-testforge-dev
+clickup: "Ship · TestForge (space 1301110000001384)"
+default_branch: develop
+cloud_deploy: false
+status: active

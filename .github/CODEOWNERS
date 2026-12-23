@@ -1,0 +1,5 @@
+# Who reviews what. GitHub Free does not enforce code owners on private repos, so this file
+# documents ownership; reviewers are still requested by hand. Access itself comes from teams.
+*           @dhinex-io/ship-testforge
+/.github/   @dhinex-io/ship-testforge-leads
+/dhinex.yml @dhinex-io/ship-testforge-leads

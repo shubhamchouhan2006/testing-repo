@@ -1,0 +1,57 @@
+{
+  "first_run_started": "20261218 16:55:18.168",
+  "robot_version": "Robot 7.4.2 (Python 3.14.5 on win32)",
+  "files": [
+    "integ/output.xml"
+  ],
+  "total": 297,
+  "totals": {
+    "PASS": 295,
+    "FAIL": 2
+  },
+  "known_application_defects": 2,
+  "rerun_results_used": 0,
+  "per_module": {
+    "Api Testing": {
+      "PASS": 12
+    },
+    "Authentication": {
+      "PASS": 16,
+      "FAIL": 1
+    },
+    "Test Cases": {
+      "PASS": 31
+    },
+    "Defects": {
+      "PASS": 11
+    },
+    "Github": {
+      "PASS": 19
+    },
+    "Planning": {
+      "PASS": 30
+    },
+    "Projects": {
+      "PASS": 40
+    },
+    "Release Readiness": {
+      "PASS": 14
+    },
+    "Execution": {
+      "PASS": 37
+    },
+    "Settings": {
+      "PASS": 19
+    },
+    "Studio": {
+      "PASS": 11
+    },
+    "Workspace": {
+      "PASS": 30,
+      "FAIL": 1
+    },
+    "Cross Cutting": {
+      "PASS": 25
+    }
+  }
+}
